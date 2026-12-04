@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B4CA1">
+<meta name="description" content="中若优选按订单分配池换算助力名额，匹配六档订单库存，测算首轮与追加投放。">
+<title>消费助力订单计算器 · 中若优选</title>
+<style>
+:root{color-scheme:light;--ink:#18334c;--muted:#465e68;--green:#0b4ca1;--dark:#103969;--mint:#3cb48c;--line:#d7e2ec;--paper:#edf4f3;--white:#fff;--red:#9b2f28;--orange:#99461d;--yellow:#765000;--purple:#613e86;font:16px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;scroll-behavior:smooth}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink)} h1,h2,h3,p{margin:0}button,input,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.58}button,a,input,summary,textarea{ -webkit-tap-highlight-color:transparent } :focus-visible{outline:3px solid #0b4ca1;outline-offset:3px} [hidden]{display:none!important}
+.wrap{width:min(100% - 36px,1120px);margin-inline:auto}.top{border-bottom:1px solid var(--line);background:#fff}.top .wrap{height:65px;display:flex;align-items:center;justify-content:space-between;gap:10px}.brand{color:var(--green);font-weight:800;letter-spacing:.1em}.top a{font-size:.88rem;color:var(--green);font-weight:700;padding:10px 0}
+main{padding-block:24px 36px}.hero{border-radius:24px;background:linear-gradient(125deg,#0b4ca1 0%,#103969 53%,#126758 100%);color:#fff;padding:28px;position:relative;overflow:hidden}.hero::before,.hero::after{content:"";position:absolute;pointer-events:none;width:360px;height:360px;border:1px solid #9cdbc04d;border-radius:50%;top:-245px;right:-68px}.hero::after{top:-275px;right:-110px;width:410px;height:410px}.hero-content{position:relative}.hero-head{display:flex;align-items:start;justify-content:space-between;gap:16px}.tag{display:inline-block;color:#d8fae4;background:#164572;border:1px solid #86cfc2;border-radius:99px;padding:3px 10px;font-size:.8rem;font-weight:650;white-space:nowrap}.hero h1{font-size:clamp(1.65rem,4.7vw,2.55rem);letter-spacing:-.035em;line-height:1.25;margin:9px 0 5px}.hero-note{font-size:.9rem;color:#c9e0d0}.hero button{flex:none}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#a8d7df59;border:1px solid #a8d7df59;border-radius:15px;overflow:hidden;margin-top:22px}.metric{padding:14px 15px;background:#0d375c;min-width:0}.metric:last-child{background:#124b51}.metric span,.metric small{display:block;color:#d7ebde;font-size:.875rem}.metric small{overflow-wrap:anywhere}.metric b{display:inline-block;font-size:clamp(1.48rem,3vw,2.28rem);font-weight:760;line-height:1.22;margin-block:3px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;letter-spacing:-.045em}.metric em{font-size:.82rem;font-style:normal;margin-left:4px;color:#d7ebde}.metric:last-child b{color:#a7f5d3}
+button,.link-btn{display:inline-flex;justify-content:center;align-items:center;min-height:44px;border-radius:10px;border:1px solid transparent;padding:8px 13px;font-weight:700;text-decoration:none}.primary{background:var(--green);color:white}.hero .primary{background:#dcf6eb;color:#064b42}.secondary{background:#fff;color:var(--green);border-color:#c9dfd1}.hero :focus-visible{outline-color:#a7f5d3}.jump{display:none}.pool-box{margin-top:12px;border-top:3px solid var(--mint)}.pool-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:center}.pool-grid label{display:grid;gap:3px;font-size:.84rem;font-weight:680}.pool-grid input{min-height:40px}.pool-grid .pct{position:relative}.pool-out{padding:7px 8px;background:#e6f5f0;border-radius:9px;color:#164e43;font-size:.79rem}.pool-out b{display:block;color:#0b4ca1;font-size:1.23rem;line-height:1.28}.inventory col:first-child{width:22%}.inventory th,.inventory td{padding-inline:3px}.inventory th:first-child{padding-left:0}.inventory input{padding-inline:5px}.inventory input::placeholder{color:#566d79;opacity:1}.board{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}.stack{display:grid;gap:16px;min-width:0}.panel{background:var(--white);border:1px solid var(--line);border-radius:19px;padding:19px;min-width:0;scroll-margin-top:12px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:11px}.panel h2{font-size:1.16rem;line-height:1.35}.panel p,.help{color:var(--muted);font-size:.875rem}.tile-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:13px}.tile{min-width:0;padding:9px 10px;border-radius:10px;background:#edf5f6}.tile span{font-size:.8rem;color:var(--muted);display:block}.tile b{font-size:1.06rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.tile small{font-size:.75rem;font-weight:550;margin-left:3px}.number-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.number-grid label{font-size:.875rem;color:var(--muted);display:grid;gap:4px}
+input[type=number]{display:block;width:100%;min-width:0;min-height:43px;padding:7px 8px;border:1px solid #bcd0c2;background:#fcfefc;border-radius:8px;color:var(--ink);font-variant-numeric:tabular-nums;appearance:textfield}input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{appearance:none;margin:0} input[aria-invalid=true]{border-color:#9b2f28;background:#fff4f2}.rates{display:grid;gap:10px}.rate{display:grid;grid-template-columns:minmax(0,1fr) 78px;column-gap:10px;align-items:center}.rate label{font-size:.925rem;font-weight:650}.rate p{grid-column:1;font-size:.8rem}.rate .pct{position:relative;grid-column:2;grid-row:1 / span 2}.pct input{padding-right:24px}.pct span{position:absolute;right:8px;top:10px;font-size:.85rem;color:var(--muted);pointer-events:none}
+table{border-collapse:collapse;width:100%;table-layout:fixed;text-align:left}th,td{padding:7px 4px;border-bottom:1px solid #e9efe9;vertical-align:middle}th:first-child,td:first-child{padding-left:0}th:last-child,td:last-child{padding-right:0}thead th{font-weight:650;color:#435e51;font-size:.79rem;line-height:1.25}tbody th{font-size:.94rem;font-weight:760;font-variant-numeric:tabular-nums}tbody th small{display:block;font-size:.71rem;color:var(--muted);font-weight:500;line-height:1.27;margin-top:2px}tbody tr:last-child>*{border-bottom:0}.inputs col:first-child{width:29%}.inputs td input{padding-inline:6px}.panel .help{margin:0 0 8px}.alerts{display:grid;gap:6px;margin-bottom:10px}.notice{padding:9px 10px;font-size:.86rem;border-radius:8px;background:#edf6ef;color:#244d38;overflow-wrap:anywhere}.notice.red{color:#8b3026;background:#fff1ec}.result col:first-child{width:19%}.result col:nth-child(5){width:23%}.result td{font-size:.9rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.result tbody td:nth-child(4){font-weight:800}.status{display:inline-block;padding:3px 6px;border-radius:6px;font-weight:700;font-size:.75rem;line-height:1.2;white-space:nowrap}.ok{color:#235b40;background:#e7f2e9}.red{color:var(--red);background:#fdebe7}.orange{color:var(--orange);background:#ffebdc}.yellow{color:var(--yellow);background:#faf0d2}.purple{color:var(--purple);background:#f2eaf9}.idle{color:#465a50;background:#eef1ee}
+.plan{display:grid;gap:7px}.plan-step{padding:10px 11px;border:1px solid var(--line);border-radius:9px}.plan-step h3{font-size:.94rem;color:var(--green);margin:0 0 4px}.plan-step p + p{margin-top:4px}.plan-step strong,.plan-total strong{color:var(--ink)}.plan-total{padding:8px 2px}.coverage col:nth-child(4){width:21%}.details{margin-top:9px}.details summary,summary{min-height:44px;display:list-item;padding:9px 0;color:var(--green);font-weight:700;cursor:pointer}.details p{padding-bottom:6px}.error{margin-top:10px;color:#8b3026!important}
+dialog{width:min(100% - 28px,650px);max-height:calc(100% - 28px);border:1px solid var(--line);border-radius:18px;padding:18px;color:var(--ink)}dialog::backdrop{background:#152d25ad}dialog h2{font-size:1.15rem}dialog p{font-size:.9rem;color:var(--muted);margin:8px 0}textarea{width:100%;height:250px;resize:vertical;padding:9px;border:1px solid #bcd0c2;border-radius:8px}.toast{position:fixed;z-index:2;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#143b30;color:#fff;padding:10px 15px;border-radius:10px;box-shadow:0 4px 22px #173d3050;width:max-content;max-width:calc(100% - 32px);font-size:.9rem}.copy-mobile{display:none}
+@media(max-width:790px){.board{grid-template-columns:minmax(0,1fr);gap:12px}.stack{gap:12px}.jump{display:flex;gap:8px;margin-top:12px}.jump a{flex:1}.hero-head{display:block}.hero #copy{display:none}.copy-mobile{display:inline-flex;margin-top:12px;width:100%}.hero::before,.hero::after{top:-275px;right:-180px}}
+@media(max-width:520px){.wrap{width:calc(100% - 24px)}.top .wrap{height:54px}main{padding-top:12px}.hero{border-radius:18px;padding:16px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px}.metric{padding:9px 10px}.panel{padding:13px;border-radius:15px}.panel .secondary{font-size:.84rem;padding-inline:9px}.hero-note{font-size:.84rem}.number-grid{gap:5px}.tile{padding-inline:7px}.tile span{font-size:.76rem}.inputs tbody th small{font-size:.68rem}}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><div class="brand">中若优选</div><a href="#method">查看测算口径</a></div></header>
+<main class="wrap">
+<section class="hero" aria-labelledby="title">
+  <div class="hero-content">
+    <div class="hero-head"><div><span class="tag">模拟数据</span><h1 id="title">消费助力订单计算器</h1><p class="hero-note">按订单分配池计算可助力次数<br>未连接实际后台 · 预警为本地模拟</p></div><button id="copy" class="primary copy" type="button">复制测算报告</button></div>
+    <div class="metrics" id="metrics"></div>
+    <button class="primary copy copy-mobile" type="button">复制测算报告</button>
+  </div>
+</section>
+<nav class="jump" aria-label="计算器导航"><a class="link-btn secondary" href="#input-panel">修改模拟数据</a><a class="link-btn secondary" href="#results">查看投放计划</a></nav>
+<section class="panel pool-box" id="pool-panel" aria-labelledby="pool-title">
+  <div class="panel-head"><h2 id="pool-title">订单分配规则</h2></div>
+  <div class="pool-grid">
+    <label for="pool">分配池比例<span class="pct"><input id="pool" type="number" inputmode="decimal" min="0.01" max="100" step="0.01"><span aria-hidden="true">%</span></span></label>
+    <label for="reward">单次提取比例<span class="pct"><input id="reward" type="number" inputmode="decimal" min="0.01" max="100" step="0.01"><span aria-hidden="true">%</span></span></label>
+    <div class="pool-out">每笔可助力<b id="capacity" aria-live="polite">—</b></div>
+  </div>
+  <p id="pool-error" class="error" role="status" hidden>比例须在 0.01%–100% 之间，单次提取比例不能超过分配池比例。</p>
+  <details><summary>查看六档分配金额</summary>
+    <table><thead><tr><th scope="col">订单金额</th><th scope="col">分配池</th><th scope="col">每次提取</th><th scope="col">可助力次数</th></tr></thead><tbody id="pool-breakdown"></tbody></table>
+  </details>
+</section>
+<div class="board">
+  <div class="stack">
+    <section class="panel" id="input-panel" aria-labelledby="inputs-title">
+      <div class="panel-head"><h2 id="inputs-title">用户额度与助力次数</h2><button class="secondary" type="button" id="reset">载入示例</button></div>
+      <p class="help">按当前额度分组，每人只计一次。有效用户指至少剩 1 次助力的人，次数为这些用户当前剩余次数的合计。</p>
+      <table class="inputs"><colgroup><col><col><col><col></colgroup><thead><tr><th scope="col">额度区间</th><th scope="col">持有人数</th><th scope="col">有效人数</th><th scope="col">剩余次数</th></tr></thead><tbody id="stock-inputs"></tbody></table>
+      <p id="input-error" class="error" role="status" hidden></p>
+    </section>
+    <section class="panel" aria-labelledby="stock-title">
+      <div class="panel-head"><h2 id="stock-title">现有订单库存</h2></div>
+      <p class="help">已发布订单如已有助力记录，请填该档实际剩余次数。留空按每笔满池估算，填 0 表示名额已用完。</p>
+      <table class="inventory"><colgroup><col><col><col><col></colgroup><thead><tr><th scope="col">订单金额<br>（元）</th><th scope="col">已发布<br>笔数</th><th scope="col">在线剩余<br>可助力次数</th><th scope="col">未发布<br>笔数</th></tr></thead><tbody id="inventory-inputs"></tbody></table>
+      <p id="inventory-error" class="error" role="status" hidden>请填写非负整数。无库存填 0。</p>
+    </section>
+    <section class="panel" aria-labelledby="settings-title">
+      <div class="panel-head"><h2 id="settings-title">追加投放设置</h2></div>
+      <div class="rate"><label for="active">首轮之后的剩余次数使用比例</label><p>首轮始终按 100% 的有效用户安排。追加比例为 100% 时，按当前次数上限试算。</p><div class="pct"><input id="active" type="number" inputmode="decimal" min="0" max="100" step="any"><span aria-hidden="true">%</span></div></div>
+      <p id="rates-error" class="error" role="status" hidden>请输入 0%–100% 之间的比例。</p>
+    </section>
+    <section class="panel" aria-labelledby="market-title">
+      <div class="panel-head"><h2 id="market-title">市场额度概况</h2></div>
+      <div id="market" class="tile-grid"></div>
+      <div class="number-grid">
+        <label for="lowest">最小额度（元）<input id="lowest" type="number" inputmode="decimal" min="500" max="1000000000" step="any"></label>
+        <label for="average">平均额度（元）<input id="average" type="number" inputmode="decimal" min="500" max="1000000000" step="any"></label>
+        <label for="highest">最大额度（元）<input id="highest" type="number" inputmode="decimal" min="500" max="1000000000" step="any"></label>
+      </div>
+      <p id="quota-note" class="help" style="margin:8px 0 0">用于估算市场总额度和核对区间。</p>
+    </section>
+  </div>
+  <div class="stack">
+    <section class="panel" id="results" aria-labelledby="results-title">
+      <div class="panel-head"><h2 id="results-title">建议投放</h2></div>
+      <p id="result-unavailable" hidden>请修正输入后查看测算。</p>
+      <div id="result-content">
+        <div id="alerts" class="alerts" aria-live="polite"></div>
+        <div id="plan" class="plan"></div>
+        <details class="details"><summary>展开六档库存释放建议</summary>
+          <table class="result"><thead><tr><th scope="col">订单档位</th><th scope="col">在线余量<br>（次）</th><th scope="col">首轮释放<br>（笔）</th><th scope="col">追加释放<br>（笔）</th></tr></thead><tbody id="detail-rows"></tbody></table>
+        </details>
+        <p class="help" style="margin:6px 0 0">先用在线剩余名额，再整笔释放库存。首轮发布订单的剩余名额可供后续使用。新增金额暂按各额度组都能参与的 500 元档估算。</p>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="coverage-title">
+      <div class="panel-head"><h2 id="coverage-title">各额度组的首轮覆盖</h2></div>
+      <p class="help">较低额度组优先保留可参与的低档订单。覆盖人数为按金额匹配所能达到的上限。</p>
+      <p id="coverage-unavailable" hidden>请修正输入后查看覆盖。</p>
+      <div id="coverage">
+        <table class="result coverage"><colgroup><col><col><col><col><col></colgroup><thead><tr><th scope="col">额度起点</th><th scope="col">有效<br>人数</th><th scope="col">在线<br>覆盖</th><th scope="col">释放后<br>仍缺</th><th scope="col">在线状态</th></tr></thead><tbody id="result-rows"></tbody></table>
+      </div>
+    </section>
+    <details class="panel" id="method"><summary>测算口径与预警规则</summary>
+      <div class="details">
+        <p>助力额度大于或等于订单金额即可匹配。每参与一次，消耗用户一次助力次数和该笔订单的一个名额。首轮每位有效用户预留一个名额。追加需求按各组首轮后的剩余次数乘所设比例、四舍五入。</p>
+        <p>每笔订单的可助力次数 = 分配池比例 ÷ 单次提取比例，向下取整。按同一时点的额度和库存估算。实际提取比例、订单池余额或用户额度变化后，可用最新数据重算。</p>
+        <p>有有效用户且当前无任何可匹配的在线助力名额时，该额度组显示「告罄」。有名额但分配后仍有人未覆盖时显示「不足」。</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+</main>
+<dialog id="report-dialog" aria-labelledby="report-title">
+  <div class="panel-head"><h2 id="report-title">测算报告</h2><form method="dialog"><button class="secondary">关闭</button></form></div>
+  <p>请长按报告文字并复制。</p><textarea id="report-text" aria-label="测算报告正文" readonly></textarea>
+</dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+<script>
+"use strict";
+const tiers = [500, 1000, 2000, 5000, 8000, 12800];
+const ranges = ["至不满 1,000","至不满 2,000","至不满 5,000","至不满 8,000","至不满 12,800","及以上"];
+const demo = {
+  users: [360, 240, 180, 95, 45, 25],
+  eligible: [260, 160, 130, 60, 34, 18],
+  times: [440, 300, 242, 112, 67, 39],
+  live: [18, 10, 8, 3, 2, 2],
+  remaining: [310, 110, 85, 30, 30, 14],
+  drafts: [2, 1, 0, 0, 0, 0],
+  active: 100, pool: 20, reward: 1, lowest: 520, average: 2750, highest: 18600
+};
+const byId = id => document.getElementById(id);
+const format = new Intl.NumberFormat("zh-CN", {maximumFractionDigits: 2});
+const nf = value => format.format(value);
+const sum = (values, key) => values.reduce((total, item) => total + (key ? item[key] : item), 0);
+const money = value => "¥" + nf(value);
+const yuanShort = value => value >= 10000 ? nf(value / 10000) + " 万元" : nf(value) + " 元";
+const tierLabel = tier => nf(tier) + " 元";
+const userFields = [["users","持有人数"],["eligible","有次数人数"],["times","剩余次数"]];
+const inventoryFields = [["live","已发布待助力订单"],["drafts","未发布订单"]];
+const stockFields = [...userFields, ...inventoryFields];
+const quotas = ["lowest","average","highest"];
+const maxCount = 99999999;
+
+function loadDemo() {
+  for (const [key] of stockFields) {
+    demo[key].forEach((value, index) => { byId(key + index).value = value; });
+  }
+  demo.remaining.forEach((value, index) => { byId("remaining" + index).value = value; });
+  for (const key of ["pool", "reward", "active", ...quotas]) byId(key).value = demo[key];
+  render();
+}
+
+function numeric(id) {
+  const input = byId(id);
+  const value = input.valueAsNumber;
+  const valid = Number.isFinite(value) && input.validity.valid;
+  input.setAttribute("aria-invalid", String(!valid));
+  return valid ? value : null;
+}
+
+// Each order goes to the smallest remaining quota group that can use it.
+function matchOrders(inventory, demand) {
+  const used = inventory.map(() => 0);
+  const covered = demand.map(() => 0);
+  for (let order = inventory.length - 1; order >= 0; order--) {
+    for (let group = order; group < demand.length && inventory[order] > 0; group++) {
+      const count = Math.min(inventory[order], demand[group]);
+      demand[group] -= count;
+      inventory[order] -= count;
+      used[order] += count;
+      covered[group] += count;
+    }
+  }
+  return {used, covered};
+}
+
+function orderCapacity(pool, reward) {
+  if (pool === null || reward === null || reward > pool) return null;
+  return Math.floor(Math.round(pool * 100) / Math.round(reward * 100));
+}
+
+function calculate(stock, repeatRate, slotsPerOrder) {
+  const live = stock.map(row => row.remaining ?? row.live * slotsPerOrder);
+  const drafts = stock.map(row => row.drafts * slotsPerOrder);
+  const firstGap = stock.map(row => row.eligible);
+  const online = matchOrders(live, firstGap);
+  const firstRelease = matchOrders(drafts, firstGap);
+  const firstOrders = firstRelease.used.map(slots => Math.ceil(slots / slotsPerOrder));
+  const firstMissing = sum(firstGap);
+  const firstNew = Math.ceil(firstMissing / slotsPerOrder);
+
+  // Keep the unused slots of whole orders published for the first round.
+  const carry = firstOrders.map((orders, i) => orders * slotsPerOrder - firstRelease.used[i]);
+  carry[0] += firstNew * slotsPerOrder - firstMissing;
+  const repeatStock = live.map((slots, i) => slots + carry[i]);
+  const repeatDrafts = stock.map((row, i) => (row.drafts - firstOrders[i]) * slotsPerOrder);
+  const repeatDemand = stock.map(row => Math.round((row.times - row.eligible) * repeatRate / 100));
+  const repeatGap = [...repeatDemand];
+  const repeatReady = matchOrders(repeatStock, repeatGap);
+  const repeatRelease = matchOrders(repeatDrafts, repeatGap);
+  const repeatOrders = repeatRelease.used.map(slots => Math.ceil(slots / slotsPerOrder));
+  const repeatMissing = sum(repeatGap);
+  const repeatNew = Math.ceil(repeatMissing / slotsPerOrder);
+  return {online, firstOrders, firstGap, firstMissing, firstNew, carry, repeatDemand, repeatReady, repeatOrders, repeatMissing, repeatNew};
+}
+
+function groupStatus(stock, coverage, index) {
+  const row = stock[index];
+  if (!row.eligible) return ["无需求", "idle"];
+  if (!stock.slice(0, index + 1).some(order => order.onlineSlots > 0)) return ["告罄", "red"];
+  if (coverage < row.eligible) return ["不足", "yellow"];
+  return ["已覆盖", "ok"];
+}
+function quotaSummary(stock, lowest, average, highest) {
+  if ([lowest, average, highest].includes(null)) return ["请输入 500–10 亿之间的额度。", null];
+  if (lowest > average || average > highest) return ["请检查最小额度 ≤ 平均额度 ≤ 最大额度。", null];
+  if (!stock) return ["用户人数有效后可核对额度区间。", null];
+  const total = sum(stock, "users");
+  if (!total) return ["当前市面上有 0 名符合额度门槛的用户。", 0];
+  const first = stock.findIndex(row => row.users > 0);
+  const last = stock.reduce((index, row, current) => row.users > 0 ? current : index, first);
+  const matches = (value, index) => value >= tiers[index] && (index === 5 || value < tiers[index + 1]);
+  if (!matches(lowest, first) || !matches(highest, last)) return ["最小或最大额度与有用户的首末区间不一致，请核对。", null];
+  const lower = stock.reduce((acc, row) => acc + row.users * Math.max(lowest, row.tier), 0) / total;
+  const upper = stock.reduce((acc, row, index) => acc + row.users * Math.min(highest, tiers[index + 1] ?? highest), 0) / total;
+  if (average + .005 < lower || average - .005 > upper) return ["平均额度超出按各档人数推算的范围，请核对。", null];
+  return ["市场总额度按人数 × 平均额度估算。", Math.round(total * average * 100) / 100];
+}
+
+function metric(label, count, amount, unit = "笔") {
+  return '<div class="metric"><span>' + label + '</span><b>' + (count === null ? "—" : nf(count)) + '</b><em>' + (count === null ? "" : unit) + '</em><small>' + amount + '</small></div>';
+}
+
+function tile(label, value, unit = "") {
+  return '<div class="tile"><span>' + label + '</span><b>' + value + '</b><small>' + unit + '</small></div>';
+}
+
+let currentReport = "";
+
+function render() {
+  const pool = numeric("pool");
+  const reward = numeric("reward");
+  const slotsPerOrder = orderCapacity(pool, reward);
+  const stock = tiers.map((tier, index) => {
+    const row = {tier, ...Object.fromEntries(stockFields.map(([key]) => [key, numeric(key + index)]))};
+    const field = byId("remaining" + index);
+    row.remaining = !field.value.length && !field.validity.badInput ? null : numeric(field.id);
+    const limit = row.live === null || slotsPerOrder === null ? null : row.live * slotsPerOrder;
+    field.placeholder = limit === null ? "—" : String(limit);
+    const hasValue = field.value.length > 0 || field.validity.badInput;
+    const valid = !hasValue || (row.remaining !== null && (limit === null || row.remaining <= limit));
+    field.setAttribute("aria-invalid", String(!valid));
+    row.remainingValid = valid;
+    row.onlineSlots = row.remaining ?? limit;
+    return row;
+  });
+  byId("reward").setAttribute("aria-invalid", String(reward === null || (pool !== null && reward > pool)));
+  byId("pool-error").hidden = slotsPerOrder !== null;
+  byId("capacity").textContent = slotsPerOrder === null ? "—" : nf(slotsPerOrder) + " 次";
+  byId("pool-breakdown").innerHTML = slotsPerOrder === null ? "" : tiers.map(tier => '<tr><th scope="row">' + tierLabel(tier) + '</th><td>' + money(tier * pool / 100) + '</td><td>' + money(tier * reward / 100) + '</td><td>' + nf(slotsPerOrder) + '</td></tr>').join("");
+
+  const repeatRate = numeric("active");
+  const [lowest, average, highest] = quotas.map(numeric);
+  const userErrors = [];
+  stock.forEach((row, index) => {
+    if (userFields.some(([key]) => row[key] === null)) {
+      userErrors.push(tierLabel(row.tier) + "组：人数和次数请填非负整数。");
+    } else if (row.eligible > row.users) {
+      byId("eligible" + index).setAttribute("aria-invalid", "true");
+      userErrors.push(tierLabel(row.tier) + "组：有效人数不能超过持有人数。");
+    } else if (row.times < row.eligible || (!row.eligible && row.times)) {
+      byId("times" + index).setAttribute("aria-invalid", "true");
+      userErrors.push(tierLabel(row.tier) + "组：每名有效用户至少 1 次，有效人数为 0 时次数也应为 0。");
+    }
+  });
+  const validInventory = stock.every(row => row.remainingValid && inventoryFields.every(([key]) => row[key] !== null));
+  const badRemaining = stock.filter(row => !row.remainingValid);
+  byId("inventory-error").textContent = badRemaining.length
+    ? badRemaining.map(row => tierLabel(row.tier) + "档").join("、") + "的剩余次数须为非负整数，且不超过已发布笔数 × 每笔可助力次数。"
+    : "请填写非负整数。无库存填 0。";
+  const validUsers = stock.every(row => row.users !== null);
+  const [quotaNote, marketTotal] = quotaSummary(validUsers ? stock : null, lowest, average, highest);
+  const users = validUsers ? sum(stock, "users") : null;
+  const eligible = userErrors.length ? null : sum(stock, "eligible");
+  const times = userErrors.length ? null : sum(stock, "times");
+  const valid = !userErrors.length && validInventory && repeatRate !== null && slotsPerOrder !== null;
+
+  byId("quota-note").textContent = quotaNote;
+  byId("quota-note").classList.toggle("error", marketTotal === null);
+  byId("input-error").hidden = !userErrors.length;
+  byId("input-error").textContent = userErrors.join(" ");
+  byId("inventory-error").hidden = validInventory;
+  byId("rates-error").hidden = repeatRate !== null;
+  byId("market").innerHTML = [
+    tile("额度持有人数", users === null ? "—" : nf(users), users === null ? "" : "人"),
+    tile("有效率", eligible === null || !users ? "—" : nf(eligible / users * 100) + "%"),
+    tile("流通总额度估算", marketTotal === null ? "—" : yuanShort(marketTotal))
+  ].join("");
+
+  for (const id of ["result-content","coverage"]) byId(id).hidden = !valid;
+  for (const id of ["result-unavailable","coverage-unavailable"]) byId(id).hidden = valid;
+  for (const button of document.querySelectorAll(".copy")) button.disabled = !valid;
+  const labels = ["有次数的用户","在线可覆盖","首轮建议发布","首轮还需新增"];
+  if (!valid) {
+    currentReport = "";
+    byId("metrics").innerHTML = labels.map(label => metric(label, null, "待修正输入")).join("");
+    return;
+  }
+
+  const {online, firstOrders, firstGap, firstMissing, firstNew, carry, repeatDemand, repeatReady, repeatOrders, repeatMissing, repeatNew} = calculate(stock, repeatRate, slotsPerOrder);
+  const firstCovered = sum(online.covered);
+  const firstDraft = sum(firstOrders);
+  const extraTarget = sum(repeatDemand);
+  const extraReady = sum(repeatReady.used);
+  const extraDraft = sum(repeatOrders);
+  const minTier = tiers[0];
+
+  byId("metrics").innerHTML = [
+    metric(labels[0], eligible, "共 " + nf(times) + " 次可用", "人"),
+    metric(labels[1], firstCovered, eligible ? "覆盖 " + nf(firstCovered / eligible * 100) + "%" : "暂无有效用户", "人"),
+    metric(labels[2], firstDraft + firstNew, "含库存释放 " + nf(firstDraft) + " 笔"),
+    metric(labels[3], firstNew, "库存释放后缺 " + nf(firstMissing) + " 次")
+  ].join("");
+
+  const live = sum(stock, "live");
+  const drafts = sum(stock, "drafts");
+  const liveSlots = sum(stock, "onlineSlots");
+  const statuses = stock.map((_, index) => groupStatus(stock, online.covered[index], index));
+  const soldOut = stock.filter((row, index) => statuses[index][0] === "告罄");
+  const notice = [];
+  if (eligible && !liveSlots) notice.push('<div class="notice red"><strong>在线可助力次数为 0。</strong> 当前无助力名额可用。</div>');
+  else if (soldOut.length) notice.push('<div class="notice red"><strong>暂无可助力名额：</strong>' + soldOut.map(row => tierLabel(row.tier) + "起").join("、") + '额度组。</div>');
+  notice.push('<div class="notice">已发布 <strong>' + nf(live) + ' 笔 / ' + nf(liveSlots) + ' 次</strong> · 未发布 <strong>' + nf(drafts) + ' 笔 / ' + nf(drafts * slotsPerOrder) + ' 次</strong></div>');
+  byId("alerts").innerHTML = notice.join("");
+
+  function planStep(name, target, coveredLabel, covered, release, missing, newOrders) {
+    return '<div class="plan-step"><h3>' + name + '</h3><p>需 <strong>' + nf(target) + '</strong> 次 · ' + coveredLabel + ' <strong>' + nf(covered) + '</strong> 次</p><p>建议发布 <strong>' + nf(release + newOrders) + '</strong> 笔，其中释放库存 <strong>' + nf(release) + '</strong> 笔，新增 <strong>' + nf(newOrders) + '</strong> 笔。<br>释放库存后缺 <strong>' + nf(missing) + '</strong> 次，按每笔 ' + nf(slotsPerOrder) + ' 次折算新增。</p></div>';
+  }
+  const totalNew = firstNew + repeatNew;
+  const publishTotal = firstDraft + extraDraft + totalNew;
+  byId("plan").innerHTML = planStep("首轮 · 每人至少参与一次", eligible, "当前在线承接", firstCovered, firstDraft, firstMissing, firstNew) +
+    planStep("后续 · 承接剩余次数", extraTarget, "首轮后可用余量承接", extraReady, extraDraft, repeatMissing, repeatNew) +
+    '<p class="plan-total">两轮合计建议发布 <strong>' + nf(publishTotal) + '</strong> 笔。其中新增 <strong>' + nf(totalNew) + '</strong> 笔，按 500 元档估算订单总额 <strong>' + money(totalNew * minTier) + '</strong>。</p>';
+
+  byId("result-rows").innerHTML = stock.map((row,index) => '<tr><th scope="row">' + nf(row.tier) + '</th><td>' + nf(row.eligible) + '</td><td>' + nf(online.covered[index]) + '</td><td>' + nf(firstGap[index]) + '</td><td><span class="status ' + statuses[index][1] + '">' + statuses[index][0] + '</span></td></tr>').join("");
+  byId("detail-rows").innerHTML = stock.map((row,index) => '<tr><th scope="row">' + nf(row.tier) + '</th><td>' + nf(row.onlineSlots) + '</td><td>' + nf(firstOrders[index]) + '</td><td>' + nf(repeatOrders[index]) + '</td></tr>').join("");
+
+  currentReport = [
+    "中若优选 · 消费助力订单测算报告",
+    "模拟数据｜未连接实际后台｜预警为本地模拟",
+    "分配池 " + nf(pool) + "%，单次按订单金额 " + nf(reward) + "% 测算，每笔满池可助力 " + nf(slotsPerOrder) + " 次。",
+    "持有额度（500 元及以上）" + nf(users) + " 人，有剩余助力次数 " + nf(eligible) + " 人，共 " + nf(times) + " 次，有效率 " + (users ? nf(eligible / users * 100) + "%" : "—") + "。",
+    "最小 / 平均 / 最大额度 " + [lowest,average,highest].map(value => value === null ? "待核对" : money(value)).join(" / ") + "。流通总额度估算 " + (marketTotal === null ? "待核对" : money(marketTotal)) + "。",
+    "首轮：目标 " + nf(eligible) + " 人，当前在线可覆盖 " + nf(firstCovered) + " 人。建议发布 " + nf(firstDraft + firstNew) + " 笔（释放库存 " + nf(firstDraft) + " 笔，缺 " + nf(firstMissing) + " 次，折合新增 " + nf(firstNew) + " 笔）。",
+    "追加：按首轮后剩余用户次数的 " + nf(repeatRate) + "%，需 " + nf(extraTarget) + " 次，首轮后可用余量承接 " + nf(extraReady) + " 次。建议再发布 " + nf(extraDraft + repeatNew) + " 笔（释放库存 " + nf(extraDraft) + " 笔，缺 " + nf(repeatMissing) + " 次，折合新增 " + nf(repeatNew) + " 笔）。",
+    "首轮发布订单剩余的助力名额 " + nf(sum(carry)) + " 次，可用于后续。两轮合计建议发布 " + nf(publishTotal) + " 笔，新增 " + nf(totalNew) + " 笔。按 500 元档估算新增订单总额 " + money(totalNew * minTier) + "。",
+    ...(eligible && !liveSlots ? ["预警：在线可助力次数为 0。"] : []),
+    ...stock.map((row,index) => tierLabel(row.tier) + "起额度组｜有效 " + nf(row.eligible) + " 人｜用户剩余 " + nf(row.times) + " 次｜首轮在线覆盖 " + nf(online.covered[index]) + " 人｜释放后仍缺 " + nf(firstGap[index]) + " 人｜" + statuses[index][0]),
+    ...stock.map((row,index) => tierLabel(row.tier) + "订单｜已发布 " + nf(row.live) + " 笔，剩 " + nf(row.onlineSlots) + " 次" + (row.remaining === null ? "（满池估算）" : "") + "｜未发布 " + nf(row.drafts) + " 笔｜首轮释放 " + nf(firstOrders[index]) + " 笔｜追加释放 " + nf(repeatOrders[index]) + " 笔"),
+    "测算口径：可用额度 ≥ 订单金额，每参与一次消耗用户一次助力次数及订单一个名额。每笔订单可承接多次，名额按该笔分配池 ÷ 单次提取比例后向下取整。"
+  ].join("\n");
+}
+let toastTimer;
+function showToast(message) {
+  const toast = byId("toast");
+  toast.textContent = message;
+  toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.hidden = true; }, 2600);
+}
+
+async function copyReport() {
+  if (!currentReport) return;
+  const report = byId("report-text");
+  const dialog = byId("report-dialog");
+  report.value = currentReport;
+  try {
+    await navigator.clipboard.writeText(report.value);
+    showToast("测算报告已复制");
+    return;
+  } catch {
+    dialog.showModal();
+    report.focus();
+    report.select();
+    let copied = false;
+    try { copied = document.execCommand("copy"); } catch { /* manual selection remains available */ }
+    if (copied) {
+      dialog.close();
+      showToast("测算报告已复制");
+    }
+  }
+}
+
+function inputCells(fields, tier, index) {
+  return fields.map(([key,label]) => '<td><input type="number" inputmode="numeric" min="0" max="' + maxCount + '" step="1" id="' + key + index + '" aria-label="' + tierLabel(tier) + '档' + label + '"></td>').join("");
+}
+byId("stock-inputs").innerHTML = tiers.map((tier,index) => '<tr><th scope="row">' + nf(tier) + '<small>' + ranges[index] + '</small></th>' + inputCells(userFields,tier,index) + '</tr>').join("");
+byId("inventory-inputs").innerHTML = tiers.map((tier,index) => {
+  const [published, drafts] = inventoryFields.map(field => inputCells([field],tier,index));
+  return '<tr><th scope="row">' + nf(tier) + '</th>' + published +
+    '<td><input type="number" inputmode="numeric" min="0" max="999999990000" step="1" id="remaining' + index + '" aria-label="' + tierLabel(tier) + '档在线剩余可助力次数"></td>' + drafts + '</tr>';
+}).join("");
+document.querySelectorAll("input").forEach(input => input.addEventListener("input", render));
+document.querySelectorAll(".copy").forEach(button => button.addEventListener("click", copyReport));
+byId("reset").addEventListener("click", () => {
+  loadDemo();
+  showToast("已载入示例数据");
+});
+document.querySelector('a[href="#method"]').addEventListener("click", () => { byId("method").open = true; });
+if (location.hash === "#method") byId("method").open = true;
+loadDemo();
+</script>
+</body>
+</html>
